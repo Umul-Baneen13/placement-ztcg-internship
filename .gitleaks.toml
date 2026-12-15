@@ -1,0 +1,19 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "authorization-bearer-token"
+description = "Potential bearer token in source"
+regex = '''(?i)\bauthorization\s*[:=]\s*['"]?bearer\s+[a-z0-9._~+/=-]{20,}'''
+secretGroup = 0
+keywords = ["authorization", "bearer"]
+
+[[rules]]
+id = "private-key-material"
+description = "Private key block"
+regex = '''-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'''
+keywords = ["PRIVATE KEY"]
+
+[allowlist]
+description = "Ignore generated workspace outputs"
+paths = ['''(^|/)work/''', '''(^|/)outputs/''']

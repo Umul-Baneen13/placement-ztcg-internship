@@ -42,9 +42,17 @@ Create a **public** repository named `placement-ztcg-internship` only if public 
 
 Each JSONL record contains an ISO-8601 UTC `timestamp`, stable `event_id`, `event_type`, fictional `user_id`, documentation-range `source_ip`, outcome, and event-specific context. Events cover ordinary successful logins/API requests, invalid-password or MFA-denied logins, and denied cross-owner API probes (`403`). The seed controls all random choices; timestamps advance in fixed seven-second intervals.
 
+## Week 2 hardening lab
+
+`Dockerfile`, `.dockerignore`, and `nginx.conf` provide a hardened static frontend template. It expects a Node app with a committed `package-lock.json` and `npm run build` script that creates `dist/`. The Nginx config expects the API service at `api:3000` on a private container network; change the upstream to match your service.
+
+The runtime uses pinned Node/Nginx Alpine release tags, runs as UID/GID 10001, and contains Nginx plus built static files only. TLS certificate files must be mounted at `/run/secrets/tls.crt` and `/run/secrets/tls.key` at runtime with read access for UID 10001. Never copy certificates or private keys into the image or repository. HTTP redirects to HTTPS, while `/healthz` supports the container health check. Auth requests are limited to 5 per second per client IP with a burst of 10. Tune this to observed traffic and configure trusted proxy handling when behind a load balancer.
+
+Review the Content Security Policy against the app's scripts, styles, and API destinations before deployment. HSTS is set for one year; add `includeSubDomains` only when all subdomains support HTTPS. Build and validate after the Node app, lockfile, API service, and runtime TLS files are available, using `docker build`, `nginx -t`, and `hadolint Dockerfile`.
+
 ## Repository files
 
-- `.gitignore` excludes environment files, private-key formats, local logs, and generated JSONL.
+- `.gitignore` excludes environment files, private-key formats, local logs, and generated files.
 - `.gitleaks.toml` extends Gitleaks defaults and adds bearer-token and private-key checks.
 - `SECURITY.md` defines scope, private reporting, response targets, and coordinated disclosure.
 - `scripts/generate_siem_logs.py` emits reproducible fictional telemetry.
