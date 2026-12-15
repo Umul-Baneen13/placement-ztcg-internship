@@ -1,0 +1,31 @@
+# Secret and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets.*
+credentials.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Generated local data
+*.log
+*.jsonl
+coverage/
+.coverage
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
