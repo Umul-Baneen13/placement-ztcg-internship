@@ -1,0 +1,2 @@
+# The synthetic log generator uses only the Python standard library.
+# Add third-party runtime dependencies here so CI can audit them with pip-audit.
